@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReStyle-TTS Demo</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        /* ─── HEADER ─── */
+        header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+            color: #fff;
+            padding: 48px 20px 40px;
+            text-align: center;
+        }
+
+        .paper-title {
+            font-size: clamp(1.3rem, 3vw, 2rem);
+            font-weight: 700;
+            line-height: 1.35;
+            margin-bottom: 20px;
+            letter-spacing: -0.01em;
+        }
+
+        .authors {
+            font-size: 1rem;
+            opacity: 0.92;
+            margin-bottom: 8px;
+        }
+
+        .authors sup { font-size: 0.7em; }
+
+        .affiliations {
+            font-size: 0.82rem;
+            opacity: 0.78;
+            margin-bottom: 24px;
+        }
+
+        .affiliations sup { font-size: 0.7em; }
+
+        .paper-links {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: transform 0.15s, opacity 0.15s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+        }
+
+        .link-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+
+        .link-btn.arxiv { background: #b91c1c; color: #fff; }
+
+        /* ─── MAIN CONTENT ─── */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 16px 60px;
+        }
+
+        /* ─── CARD (section) ─── */
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 28px 32px;
+            margin-top: 28px;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2563eb;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 20px;
+        }
+
+        .tag-emotion { background: #fef3c7; color: #92400e; }
+        .tag-prosodic { background: #dbeafe; color: #1e40af; }
+
+        .section-desc {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 22px;
+            line-height: 1.65;
+        }
+
+        .section-desc strong { color: #374151; }
+
+        /* ─── ABSTRACT ─── */
+        .abstract-text {
+            font-size: 0.92rem;
+            color: #374151;
+            line-height: 1.75;
+        }
+
+        .abstract-text + .abstract-text { margin-top: 14px; }
+
+        /* ─── DEMO GRID ─── */
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        /* ─── STYLE CARD ─── */
+        .style-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px;
+            background: #fafafa;
+            transition: box-shadow 0.2s;
+        }
+
+        .style-card:hover { box-shadow: 0 4px 16px rgba(37,99,235,0.1); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .card-emoji { font-size: 1.5rem; line-height: 1; }
+
+        .card-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* ─── SLIDER ─── */
+        .slider-area { margin-bottom: 10px; }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-bound {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            min-width: 32px;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 5px;
+            border-radius: 3px;
+            background: #d1d5db;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(37,99,235,0.4);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            background: #1d4ed8;
+            transform: scale(1.15);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin: 8px 0 12px;
+            font-size: 0.82rem;
+            color: #6b7280;
+        }
+
+        .value-badge {
+            display: inline-block;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.95rem;
+            padding: 1px 8px;
+            border-radius: 5px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        /* ─── AUDIO PLAYER ─── */
+        audio {
+            width: 100%;
+            height: 36px;
+            outline: none;
+        }
+
+        /* Chrome custom audio (optional: leave default or style) */
+        .play-hint {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            text-align: center;
+            padding: 28px 16px;
+            font-size: 0.82rem;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 20px 16px; }
+            .demo-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════ HEADER ════════════════════════════ -->
+<header>
+    <div class="container" style="max-width:860px; margin:0 auto; padding:0 16px;">
+        <h1 class="paper-title">
+            ReStyle-TTS: Relative and Continuous Style Control<br>for Zero-Shot Speech Synthesis
+        </h1>
+        <p class="authors">
+            Haitao Li<sup>1,2</sup>,&ensp;
+            Chunxiang Jin<sup>3</sup>,&ensp;
+            Chenglin Li<sup>1,2</sup>,&ensp;
+            Wenhao Guan<sup>4,2</sup>,&ensp;
+            Zhengxing Huang<sup>1</sup>,&ensp;
+            Xie Chen<sup>5,2</sup>
+        </p>
+        <p class="affiliations">
+            <sup>1</sup>Zhejiang University &nbsp;&nbsp;
+            <sup>2</sup>Shanghai Innovation Institute &nbsp;&nbsp;
+            <sup>3</sup>Ant Group &nbsp;&nbsp;
+            <sup>4</sup>Xiamen University &nbsp;&nbsp;
+            <sup>5</sup>Shanghai Jiao Tong University
+        </p>
+        <div class="paper-links">
+            <a href="https://arxiv.org/abs/2601.03632" class="link-btn arxiv" target="_blank">
+                📄&nbsp; arXiv Paper
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ════════════════════════════ MAIN ════════════════════════════ -->
+<div class="container">
+
+    <!-- Abstract -->
+    <div class="card">
+        <h2 class="section-title">Abstract</h2>
+        <p class="abstract-text">
+            Zero-shot text-to-speech models can clone a speaker's timbre from a short reference audio, but they also strongly inherit the speaking style present in the reference. As a result, synthesizing speech with a desired style often requires carefully selecting reference audio, which is impractical when only limited or mismatched references are available. While recent controllable TTS methods attempt to address this issue, they typically rely on absolute style targets and discrete textual prompts, and therefore do not support continuous and reference-relative style control.
+        </p>
+        <p class="abstract-text">
+            We propose <strong>ReStyle-TTS</strong>, a framework that enables continuous and reference-relative style control in zero-shot TTS. Our key insight is that effective style control requires first reducing the model's implicit dependence on reference style before introducing explicit control mechanisms. To this end, we introduce <strong>Decoupled Classifier-Free Guidance (DCFG)</strong>, which independently controls text and reference guidance, reducing reliance on reference style while preserving text fidelity. On top of this, we apply <strong>style-specific LoRAs with Orthogonal LoRA Fusion</strong> to enable continuous and disentangled multi-attribute control, and introduce a <strong>Timbre Consistency Optimization</strong> module to mitigate timbre drift caused by weakened reference guidance.
+        </p>
+        <p class="abstract-text">
+            Experiments show that ReStyle-TTS enables user-friendly, continuous, and relative control over pitch, energy, and multiple emotions while maintaining intelligibility and speaker timbre, and performs robustly in challenging mismatched reference–target style scenarios.
+        </p>
+    </div>
+
+    <!-- Emotion Style Control -->
+    <div class="card">
+        <h2 class="section-title">
+            Emotion Style Control
+            <span class="tag tag-emotion">Emotion</span>
+        </h2>
+        <p class="section-desc">
+            Drag the slider to continuously control the <strong>intensity</strong> of each emotion style.
+            At <strong>0.0</strong> the output follows the original reference speaking style (no adjustment).
+            Larger values progressively amplify the target emotion up to a maximum of <strong>4.0</strong>.
+            Release the slider (or lift your finger) to hear the result.
+        </p>
+        <div class="demo-grid" id="emotion-grid"></div>
+    </div>
+
+    <!-- Prosodic Style Control -->
+    <div class="card">
+        <h2 class="section-title">
+            Prosodic Style Control
+            <span class="tag tag-prosodic">Prosodic</span>
+        </h2>
+        <p class="section-desc">
+            Drag the slider to control <strong>pitch</strong> or <strong>energy</strong> relative to the reference.
+            At <strong>0.0</strong> the output matches the original reference style.
+            Positive values increase the attribute; negative values decrease it.
+            Range is <strong>−2.0 → +2.0</strong>.
+        </p>
+        <div class="demo-grid" id="prosodic-grid"></div>
+    </div>
+
+</div>
+
+<!-- ════════════════════════════ FOOTER ════════════════════════════ -->
+<footer>
+    <p>Demo page for <strong>ReStyle-TTS</strong></p>
+    <p style="margin-top:4px;">Audio samples generated by the ReStyle-TTS system.</p>
+</footer>
+
+<!-- ════════════════════════════ SCRIPT ════════════════════════════ -->
+<script>
+const EMOTION_CATS = [
+    { id: 'angry',     label: 'Angry',     emoji: '😡' },
+    { id: 'disgusted', label: 'Disgusted', emoji: '🤢' },
+    { id: 'fear',      label: 'Fear',      emoji: '😨' },
+    { id: 'happy',     label: 'Happy',     emoji: '😊' },
+    { id: 'sad',       label: 'Sad',       emoji: '😢' },
+    { id: 'surprised', label: 'Surprised', emoji: '😲' },
+];
+
+const PROSODIC_CATS = [
+    { id: 'high_energy', label: 'High Energy', emoji: '⚡' },
+    { id: 'low_energy',  label: 'Low Energy',  emoji: '🌊' },
+    { id: 'high_pitch',  label: 'High Pitch',  emoji: '🔺' },
+    { id: 'low_pitch',   label: 'Low Pitch',   emoji: '🔻' },
+];
+
+/**
+ * Map slider value → filename.
+ * Emotion  : 0.0 → "0.0.wav", 2.4 → "2.4.wav"
+ * Prosodic : 0   → "-0.0.wav", 1.2 → "1.2.wav", -1.2 → "-1.2.wav"
+ */
+function toFilename(val, type) {
+    const v = Math.round(val * 10) / 10;   // avoid floating-point drift
+    if (type === 'emotion') {
+        return v.toFixed(1) + '.wav';
+    }
+    // prosodic
+    if (v === 0) return '-0.0.wav';
+    return v.toFixed(1) + '.wav';
+}
+
+function cardHTML(cat, type) {
+    const isEmotion = type === 'emotion';
+    const min = isEmotion ? 0 : -2;
+    const max = isEmotion ? 4 :  2;
+    const init = 0;
+
+    return `
+    <div class="style-card">
+        <div class="card-header">
+            <span class="card-emoji">${cat.emoji}</span>
+            <span class="card-name">${cat.label}</span>
+        </div>
+        <div class="slider-area">
+            <div class="slider-row">
+                <span class="slider-bound">${min}.0</span>
+                <input type="range"
+                    id="sl-${cat.id}"
+                    min="${min}" max="${max}" step="0.2"
+                    value="${init}"
+                    oninput="onInput('${cat.id}','${type}')"
+                    onchange="onRelease('${cat.id}','${type}')">
+                <span class="slider-bound">+${max}.0</span>
+            </div>
+        </div>
+        <div class="value-row">
+            Style&nbsp;strength:&ensp;<span class="value-badge" id="vb-${cat.id}">${init.toFixed(1)}</span>
+        </div>
+        <audio controls preload="none" id="au-${cat.id}"></audio>
+        <p class="play-hint">← drag slider, then release to play</p>
+    </div>`;
+}
+
+function onInput(id, type) {
+    const val = parseFloat(document.getElementById('sl-' + id).value);
+    document.getElementById('vb-' + id).textContent = val.toFixed(1);
+}
+
+function onRelease(id, type) {
+    const val = parseFloat(document.getElementById('sl-' + id).value);
+    const filename = toFilename(val, type);
+    const audio = document.getElementById('au-' + id);
+    audio.src = 'case/' + id + '/' + filename;
+    audio.load();
+    audio.play().catch(() => { /* autoplay may be blocked — user can click ▶ */ });
+}
+
+// ── Build grids ──
+document.getElementById('emotion-grid').innerHTML =
+    EMOTION_CATS.map(c => cardHTML(c, 'emotion')).join('');
+
+document.getElementById('prosodic-grid').innerHTML =
+    PROSODIC_CATS.map(c => cardHTML(c, 'prosodic')).join('');
+</script>
+
+</body>
+</html>
